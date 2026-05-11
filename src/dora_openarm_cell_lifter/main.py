@@ -120,6 +120,8 @@ def _dora_main(lifter, args):
                 joystick_y = 0
         elif event_id == "elevation":
             pass  # handled in normal operation phase
+        elif event_id == "request_elevation":
+            pass  # handled in normal operation phase
         elif event_id == "tick":
             pass
         else:
@@ -160,9 +162,11 @@ def _dora_main(lifter, args):
         obs_position = unwrapper.update(lifter_pos) - offset_pos
         # obs: elevation(mm)
         obs_elevation = obs_position / (2.0 * math.pi) * args.lead_length
-        node.send_output(
-            "elevation_observation", pa.array([obs_elevation], type=pa.float32())
-        )
+        if event_id == "request_elevation":
+            node.send_output(
+                "elevation_observation", pa.array([obs_elevation], type=pa.float32())
+            )
+            continue
 
         # Calculate distance to the nearest physical limit (upper 0.0 or lower pos_max)
         distance_to_min = obs_position - 0.0
